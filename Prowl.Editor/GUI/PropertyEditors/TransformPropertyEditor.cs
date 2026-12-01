@@ -41,11 +41,7 @@ public class TransformPropertyEditor : PropertyEditor
             hasValue,
             isDragTarget: DragDrop.IsDragging && DragDrop.Payload is GameObjectDragPayload,
             onClick: () => { if (go.IsValid()) Selection.Ping(go!.Identifier); },
-            onDoubleClick: () =>
-            {
-                if (go.IsValid()) Selection.Select(go!);
-                else OpenSelector(pick, holder);
-            },
+            onDoubleClick: () => OpenSelector(pick, holder),
             onPick: () => OpenSelector(pick, holder),
             acceptDrops: () =>
             {

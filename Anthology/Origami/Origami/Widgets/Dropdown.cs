@@ -172,7 +172,7 @@ public sealed class DropdownBuilder<T>
         bool subtle = _variant == OrigamiVariant.Subtle;
         Color trigBg = subtle ? Color.Transparent : _theme.Glass; // glass-in field
         Color trigBorder = subtle ? Color.Transparent : _theme.BorderSoft;
-        Color trigBorderHover = _theme.BorderStrong;
+        Color trigBorderHover = _disabled ? ink.C300 : _theme.BorderStrong;
         Color chevColor = _variant is OrigamiVariant.Default or OrigamiVariant.Subtle
                                   ? ink.C300 : ramp.C600;
 

@@ -28,7 +28,6 @@ public class EngineObjectPropertyEditor : PropertyEditor
         _lastFieldType = null; // consume it
 
         var asset = eo as Asset;
-        bool isAsset = asset is { IsFromDatabase: true };
         bool missing = asset is { IsMissing: true };
         OpenScene? holder = EditorSceneManager.DrawingScene;
         IReadOnlyList<OpenScene> holders = EditorSceneManager.DrawingScenes;
@@ -43,14 +42,12 @@ public class EngineObjectPropertyEditor : PropertyEditor
             PropertyGridUtils.DescribeObjectRef(eo, fieldType),
             eo.IsValid(),
             EditorGUI.IsCompatibleDragTarget(fieldType),
-            // Click pings what is assigned or opens the selector when empty, double click selects what is assigned.
             onClick: () =>
             {
-                if (eo.IsNotValid()) OpenAssetSelector(fieldType, pick, holder);
-                else if (isAsset) Selection.Ping(asset!.AssetID);
+                if (eo is Asset referencedAsset && referencedAsset.AssetID != Guid.Empty) Selection.Ping(referencedAsset.AssetID);
                 else if (PingTarget(eo) is { } go) Selection.Ping(go.Identifier);
             },
-            onDoubleClick: () => { if (eo.IsValid()) Selection.Select(eo); },
+            onDoubleClick: () => OpenAssetSelector(fieldType, pick, holder),
             onPick: () => OpenAssetSelector(fieldType, pick, holder),
             acceptDrops: () => HandleDrops(paper, fieldType, onChange, holders));
     }

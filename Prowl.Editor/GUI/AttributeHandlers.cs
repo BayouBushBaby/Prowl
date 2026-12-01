@@ -139,10 +139,7 @@ public class EnableIfAttributeHandler : OrigamiUI.AttributeHandler
         bool disabled = !EvaluateCondition(((EnableIfAttribute)attr).ConditionMember, target);
         IDisposable? scope = null;
         if (disabled)
-        {
-            OrigamiUI.Origami.BeginReadOnly();
-            scope = OrigamiUI.Origami.PushTheme(GetDimmedTheme(OrigamiUI.Origami.Current));
-        }
+            scope = PushDisabledScope();
         (t_scopes ??= new()).Push(scope); // null = field was enabled
         return true;
     }
@@ -151,9 +148,7 @@ public class EnableIfAttributeHandler : OrigamiUI.AttributeHandler
     {
         if (t_scopes == null || t_scopes.Count == 0) return;
         IDisposable? scope = t_scopes.Pop();
-        if (scope == null) return; // was enabled
-        scope.Dispose();
-        OrigamiUI.Origami.EndReadOnly();
+        scope?.Dispose(); // null = field was enabled
     }
 }
 
@@ -172,18 +167,21 @@ public class InspectorNameAttributeHandler : OrigamiUI.AttributeHandler
 }
 
 
-/// <summary>[ReadOnly] - makes the field non-editable.</summary>
+/// <summary>[ReadOnly] - dims and makes the field non-editable.</summary>
 public class ReadOnlyAttributeHandler : OrigamiUI.AttributeHandler
 {
+    [ThreadStatic] private static Stack<IDisposable>? t_scopes;
+
     public override bool OnBeforeDraw(Paper paper, string id, Attribute attr, FieldInfo field, object target, int depth)
     {
-        OrigamiUI.Origami.BeginReadOnly();
+        (t_scopes ??= new()).Push(EnableIfAttributeHandler.PushDisabledScope());
         return true;
     }
 
     public override void OnAfterDraw(Paper paper, string id, Attribute attr, FieldInfo field, object target, int depth)
     {
-        OrigamiUI.Origami.EndReadOnly();
+        if (t_scopes != null && t_scopes.Count > 0)
+            t_scopes.Pop().Dispose();
     }
 }
 

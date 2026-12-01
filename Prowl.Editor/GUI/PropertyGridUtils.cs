@@ -52,6 +52,7 @@ public static class PropertyGridUtils
         Scribe.FontFile? font = EditorTheme.DefaultFont;
         if (font == null) return;
 
+        bool readOnly = Origami.IsReadOnly;
         OrigamiTheme theme = Origami.Current;
         OrigamiMetrics m = theme.Metrics;
         float rh = m.RowHeight;
@@ -73,15 +74,13 @@ public static class PropertyGridUtils
             ElementBuilder field = paper.Row($"{id}_field")
                 .Height(rh)
                 .BackgroundColor(isDragTarget ? EditorTheme.WithAlpha(EditorTheme.Accent, 60) : EditorTheme.Glass)
-                .Hovered.BorderColor(EditorTheme.BorderStrong).End()
                 .Rounded(m.Rounding).Padding(m.SpacingLarge, m.PaddingSmall, 0, 0).Gap(m.SpacingLarge)
-                .BorderColor(isDragTarget ? EditorTheme.Accent : EditorTheme.BorderSoft).BorderWidth(1)
-                .OnClick(onClick, (click, _) => click())
-                .OnDoubleClick(onDoubleClick, (click, _) => click());
+                .BorderColor(isDragTarget ? EditorTheme.Accent : EditorTheme.BorderSoft).BorderWidth(1);
+            field.Hovered.BorderColor(readOnly ? theme.Ink.C300 : EditorTheme.BorderStrong).End();
 
             using (field.Enter())
             {
-                acceptDrops();
+                if (!readOnly) acceptDrops();
 
                 paper.Box($"{id}_ico")
                     .Width(UnitValue.Auto).Height(rh).IsNotInteractable()
@@ -90,17 +89,21 @@ public static class PropertyGridUtils
 
                 paper.Box($"{id}_name")
                     .Width(UnitValue.Stretch()).Height(rh).Clip()
-                    .IsNotInteractable()
                     .Text(displayName, font)
                     .TextColor(hasValue ? theme.Ink.C500 : theme.Ink.C200)
-                    .FontSize(m.FontSize).Alignment(TextAlignment.MiddleLeft);
+                    .FontSize(m.FontSize).Alignment(TextAlignment.MiddleLeft)
+                    .OnClick(onClick, (click, _) => click())
+                    .OnDoubleClick(onDoubleClick, (click, _) => { if (!readOnly) click(); });
 
-                paper.Box($"{id}_pick")
+                ElementBuilder picker = paper.Box($"{id}_pick")
                     .Width(18).Height(18).Rounded(m.SmallRounding).Margin(0, 0, UnitValue.Stretch(), UnitValue.Stretch())
                     .Text(EditorIcons.CircleDot, font).TextColor(theme.Ink.C200)
-                    .FontSize(12f).Alignment(TextAlignment.MiddleCenter)
-                    .Hovered.BackgroundColor(theme.Hover).End()
-                    .OnClick(onPick, (pick, e) => { e.StopPropagation(); pick(); });
+                    .FontSize(12f).Alignment(TextAlignment.MiddleCenter);
+                if (readOnly)
+                    picker.IsNotInteractable();
+                else
+                    picker.Hovered.BackgroundColor(theme.Hover).End()
+                        .OnClick(onPick, (pick, e) => { e.StopPropagation(); pick(); });
             }
         }
     }

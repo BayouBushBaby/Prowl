@@ -364,6 +364,12 @@ public sealed class ToggleBuilder
 
     // ── Color helpers ──────────────────────────────────────────────────
 
+    private void AddFocusHighlight(ElementBuilder element)
+    {
+        if (!_disabled)
+            element.ParentFocused.BorderColor(_theme.FocusBorder).Glow(0, 0, 10, 1, _theme.FocusGlow).End();
+    }
+
     /// <summary>
     /// Pick the on-state ramp. Default and Subtle don't have a strong "on" colour of their own
     /// (Default is neutral, Subtle is intentionally quiet) — we promote Default to Primary so the
@@ -420,15 +426,13 @@ public sealed class ToggleBuilder
         string? onText = _onText, offText = _offText, onGlyph = _onGlyph, offGlyph = _offGlyph;
         float fontSize = metrics.FontSize;
 
-        Color focusBorder = _theme.FocusBorder;
-        Color glowColor = _theme.FocusGlow;
-        using (_paper.Box($"{_id}_track")
+        ElementBuilder track = _paper.Box($"{_id}_track")
             .Width(trackW).Height(trackH)
             .Margin(leftPad, rightPad, UnitValue.Stretch(), UnitValue.Stretch())
             .Rounded(trackH / 2.0f).BorderColor(borderCol).BorderWidth(1)
-            .ParentFocused.BorderColor(focusBorder).Glow(0, 0, 10, 1, glowColor).End()
-            .IsNotInteractable()
-            .Enter())
+            .IsNotInteractable();
+        AddFocusHighlight(track);
+        using (track.Enter())
         {
             _paper.Draw((canvas, rect) =>
             {
@@ -506,15 +510,13 @@ public sealed class ToggleBuilder
         bool drawMark = effT > 0.05f;
         float radius = metrics.SmallRounding;
 
-        Color focusBorder = _theme.FocusBorder;
-        Color glowColor = _theme.FocusGlow;
-        using (_paper.Box($"{_id}_chk")
+        ElementBuilder checkbox = _paper.Box($"{_id}_chk")
             .Width(_size).Height(_size)
             .Margin(leftPad, rightPad, UnitValue.Stretch(), UnitValue.Stretch())
             .Rounded(radius).BorderColor(border).BorderWidth(1)
-            .ParentFocused.BorderColor(focusBorder).Glow(0, 0, 10, 1, glowColor).End()
-            .IsNotInteractable()
-            .Enter())
+            .IsNotInteractable();
+        AddFocusHighlight(checkbox);
+        using (checkbox.Enter())
         {
             _paper.Draw((canvas, rect) =>
             {
@@ -565,15 +567,13 @@ public sealed class ToggleBuilder
         Color dotCol = _disabled ? _theme.Ink.C300 : onColor;
         float anim = t;
 
-        Color focusBorder = _theme.FocusBorder;
-        Color glowColor = _theme.FocusGlow;
-        using (_paper.Box($"{_id}_radio")
+        ElementBuilder radio = _paper.Box($"{_id}_radio")
             .Width(_size).Height(_size)
             .Margin(leftPad, rightPad, UnitValue.Stretch(), UnitValue.Stretch())
             .Rounded(_size/2.0f).BorderColor(ringCol).BorderWidth(2)
-            .ParentFocused.BorderColor(focusBorder).Glow(0, 0, 10, 1, glowColor).End()
-            .IsNotInteractable()
-            .Enter())
+            .IsNotInteractable();
+        AddFocusHighlight(radio);
+        using (radio.Enter())
         {
             _paper.Draw((canvas, rect) =>
             {

@@ -35,13 +35,11 @@ public class AssetRefPropertyEditor : PropertyEditor
             target.IsNotValid() && !assetRef.IsEmpty ? $"Missing ({fieldType.Name})" : PropertyGridUtils.DescribeObjectRef(target, fieldType),
             !assetRef.IsEmpty,
             EditorGUI.IsCompatibleDragTarget(fieldType),
-            // Click pings what is assigned or opens the selector when empty, double click selects what is assigned.
             onClick: () =>
             {
-                if (assetRef.IsEmpty) Pick();
-                else Selection.Ping(assetRef.AssetID);
+                if (!assetRef.IsEmpty) Selection.Ping(assetRef.AssetID);
             },
-            onDoubleClick: () => { if (target.IsValid()) Selection.Select(target); },
+            onDoubleClick: Pick,
             onPick: Pick,
             acceptDrops: () =>
             {

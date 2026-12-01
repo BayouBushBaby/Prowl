@@ -280,7 +280,8 @@ public sealed class TextFieldBuilder
 
     public void Show()
     {
-        if (Origami.IsReadOnly) _readOnly = true;
+        bool isDisabled = Origami.IsReadOnly;
+        if (isDisabled) _readOnly = true;
         OrigamiRamp ramp = _theme.Get(_variant);
         OrigamiRamp ink = _theme.Ink;
         Scribe.FontFile? font = _theme.Font;
@@ -306,6 +307,7 @@ public sealed class TextFieldBuilder
                           : subtle ? Color.Transparent
                                       : (_variant == OrigamiVariant.Default ? bdSoft : ramp.C400);
         Color focusBorder = hasError ? _theme.Red.C500
+                          : _readOnly ? ink.C300
                           : (_variant == OrigamiVariant.Default ? _theme.FocusBorder : ramp.C500);
 
         // Total widget height = field row + helper line (when present).
@@ -318,14 +320,19 @@ public sealed class TextFieldBuilder
 
             // ── Field row (border, slots, text element) ────────────────
             // Soft accent glow on focus (not a hard ring).
-            Color glowColor = hasError ? Color.FromArgb(130, _theme.Red.C500) : _theme.FocusGlow;
+            Color glowColor = hasError ? Color.FromArgb(130, _theme.Red.C500)
+                : _readOnly ? Color.FromArgb(60, ink.C300)
+                : _theme.FocusGlow;
+            float glowRadius = isDisabled ? 7f : 10f;
             ElementBuilder rowBuilder = _paper.Row("row")
                 .Width(UnitValue.Stretch()).Height(fieldH)
                 .BackgroundColor(bgColor)
                 .BorderColor(idleBorder).BorderWidth(1)
-                .Focused.BorderColor(focusBorder).Glow(0, 0, 10, 1, glowColor).End()
+                .Focused.BorderColor(focusBorder).Glow(0, 0, glowRadius, 1, glowColor).End()
                 .Rounded(_theme.Metrics.Rounding)
                 .TabIndex(0);
+            if (isDisabled)
+                rowBuilder.Hovered.BorderColor(ink.C300).End();
             if (_commitOnEnter || _onEditEnd != null)
             {
                 bool commit = _commitOnEnter;
@@ -362,7 +369,7 @@ public sealed class TextFieldBuilder
                     ElementBuilder pfx = _paper.Box("pfx")
                         .Height(fieldH).Width(UnitValue.Auto)
                         .Text(_prefixText!, font)
-                        .TextColor(_prefixColor ?? ink.C200)
+                        .TextColor(_readOnly ? ink.C300 : _prefixColor ?? ink.C200)
                         .Alignment(TextAlignment.MiddleCenter);
                     if (_prefixDrag != null)
                     {
@@ -405,8 +412,8 @@ public sealed class TextFieldBuilder
                 // The edit element ─────────────────────────────────────
                 ElementBuilder.TextInputSettings settings = ElementBuilder.TextInputSettings.Default;
                 settings.Font = (_mono && !_isSearch) ? (_theme.Mono ?? font) : font;
-                settings.TextColor = ink.C500;
-                settings.PlaceholderColor = ink.C300;
+                settings.TextColor = _readOnly ? ink.C300 : ink.C500;
+                settings.PlaceholderColor = _readOnly ? ink.C200 : ink.C300;
                 settings.Placeholder = _placeholder;
                 settings.ReadOnly = _readOnly;
                 settings.MaxLength = _maxLength;

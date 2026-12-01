@@ -586,7 +586,7 @@ public sealed class SliderBuilder<T> where T : struct, INumber<T>
                     float ringA = 0.30f + 0.30f * MathF.Max(hoverAnim, activeAnim);
                     canvas.CircleFilled(thumbCx, thumbCy, thumbR + 3f, Color.FromArgb((int)(ringA * 255), fill.R, fill.G, fill.B));
                 }
-                canvas.CircleFilled(thumbCx, thumbCy, thumbR, _disabled ? _theme.Neutral.C400 : thumbCol);
+                canvas.CircleFilled(thumbCx, thumbCy, thumbR, _disabled ? ink.C300 : thumbCol);
             }
 
         });
