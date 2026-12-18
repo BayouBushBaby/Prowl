@@ -870,18 +870,17 @@ public partial class Paper
     /// <summary>
     /// Creates a generic layout container.
     /// </summary>
-    /// <param name="stringID">String identifier for the element</param>
+    /// <param name="id">identifier for the element</param>
     /// <param name="intID">Integer identifier useful for when creating elements in loops</param>
     /// <param name="lineID">Line number based identifier (auto-provided as Source Line Number)</param>
     /// <returns>A builder for configuring the element</returns>
-    public ElementBuilder Box(string stringID, int intID = 0, [CallerLineNumber] int lineID = 0)
+    public ElementBuilder Box(PaperID id, int intID = 0, [CallerLineNumber] int lineID = 0)
     {
-        ArgumentNullException.ThrowIfNull(stringID);
 
-        int storageHash = HashCode.Combine(CurrentParent.Data.ID, _idStack.Peek(), stringID, intID, lineID);
+        int storageHash = HashCode.Combine(CurrentParent.Data.ID, _idStack.Peek(), id, intID, lineID);
 
         if (!_createdElements.Add(storageHash))
-            throw new Exception($"Element already exists with this ID: {stringID}:{intID}:{lineID} = {storageHash} Parent: {CurrentParent.Data.ID}\nPlease use a different ID.");
+            throw new Exception($"Element already exists with this ID: {id}:{intID}:{lineID} = {storageHash} Parent: {CurrentParent.Data.ID}\nPlease use a different ID.");
 
         ElementHandle handle = CreateElement(storageHash);
 
@@ -906,21 +905,21 @@ public partial class Paper
     /// <summary>
     /// Creates a row layout container (horizontal layout).
     /// </summary>
-    public ElementBuilder Row(string stringID, int intID = 0, [CallerLineNumber] int lineID = 0)
-        => Box(stringID, intID, lineID).LayoutType(LayoutType.Row);
+    public ElementBuilder Row(PaperID id, int intID = 0, [CallerLineNumber] int lineID = 0)
+        => Box(id, intID, lineID).LayoutType(LayoutType.Row);
 
     /// <summary>
     /// Creates a column layout container (vertical layout).
     /// </summary>
-    public ElementBuilder Column(string stringID, int intID = 0, [CallerLineNumber] int lineID = 0)
-        => Box(stringID, intID, lineID).LayoutType(LayoutType.Column);
+    public ElementBuilder Column(PaperID id, int intID = 0, [CallerLineNumber] int lineID = 0)
+        => Box(id, intID, lineID).LayoutType(LayoutType.Column);
 
     /// <summary>Create a grid container. Set the column count with Columns.</summary>
-    public ElementBuilder Grid(string stringID, int intID = 0, [CallerLineNumber] int lineID = 0)
-        => Box(stringID, intID, lineID).LayoutType(LayoutType.Grid);
+    public ElementBuilder Grid(PaperID id, int intID = 0, [CallerLineNumber] int lineID = 0)
+        => Box(id, intID, lineID).LayoutType(LayoutType.Grid);
     /// <summary>Create a container whose children share the same content box.</summary>
-    public ElementBuilder Overlay(string stringID, int intID = 0, [CallerLineNumber] int lineID = 0)
-        => Box(stringID, intID, lineID).Overlay();
+    public ElementBuilder Overlay(PaperID id, int intID = 0, [CallerLineNumber] int lineID = 0)
+        => Box(id, intID, lineID).Overlay();
 
     /// <summary>
     /// Moves the current parent element to the root of the hierarchy.
