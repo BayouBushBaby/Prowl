@@ -325,7 +325,7 @@ public sealed class BakedVariants : IShaderCompiler
                 element.Options = (ResourceLayoutElementOptions)reader.ReadInt32();
                 element.ArrayCount = reader.ReadUInt32();
                 int fieldCount = reader.ReadInt32();
-                if (fieldCount >= 0)
+                if (fieldCount > 0)
                 {
                     UniformBlockField[] fields = new UniformBlockField[fieldCount];
                     for (int f = 0; f < fields.Length; f++)
@@ -338,6 +338,11 @@ public sealed class BakedVariants : IShaderCompiler
                     }
                     element.UniformFields = fields;
                 }
+                else if (fieldCount == 0)
+                {
+                    element.UniformFields = Array.Empty<UniformBlockField>();
+                }
+
                 elements[e] = element;
             }
             layouts[l] = new ResourceLayoutDescription(set, elements) { Table = table };

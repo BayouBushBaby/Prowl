@@ -485,7 +485,7 @@ public static class PropertyGridRenderer
                 ElementBuilder marker = paper.Box("ov").Width(8).Height(m.RowHeight);
                 if (onMarkerClicked != null)
                 {
-                    marker.Cursor(PaperCursor.Pointer).OnClick(overriddenField!, (name, _) => onMarkerClicked(name));
+                    marker.Cursor(PaperCursor.Pointer).OnClick((overriddenField,onMarkerClicked), (ctx, _) => ctx.onMarkerClicked(ctx.overriddenField!));
                     if (s_markerTooltip != null) marker.Tooltip(s_markerTooltip);
                 }
                 else marker.IsNotInteractable();
@@ -511,16 +511,16 @@ public static class PropertyGridRenderer
                 {
                     // Draggable label for numeric fields: horizontal drag adjusts the value from where the drag began.
                     // Shift moves ten times faster, Ctrl ten times finer
-                    lbl.OnDragStart(e => paper.SetElementStorage(e.Source, DragStartKey, value))
-                        .OnDragging(e =>
+                    lbl.OnDragStart((paper, DragStartKey, value),(ctx,e) => ctx.paper.SetElementStorage(e.Source, ctx.DragStartKey, ctx.value))
+                        .OnDragging((paper, DragStartKey, value, fieldType, onChange),(ctx,e) =>
                         {
                             float multiplier = 1f;
-                            if (paper.IsKeyDown(PaperUI.PaperKey.LeftShift) || paper.IsKeyDown(PaperUI.PaperKey.RightShift)) multiplier = 10f;
-                            else if (paper.IsKeyDown(PaperUI.PaperKey.LeftControl) || paper.IsKeyDown(PaperUI.PaperKey.RightControl)) multiplier = 0.1f;
+                            if ( ctx.paper.IsKeyDown(PaperUI.PaperKey.LeftShift) || ctx.paper.IsKeyDown(PaperUI.PaperKey.RightShift)) multiplier = 10f;
+                            else if (ctx.paper.IsKeyDown(PaperUI.PaperKey.LeftControl) || ctx.paper.IsKeyDown(PaperUI.PaperKey.RightControl)) multiplier = 0.1f;
 
-                            object? start = paper.GetElementStorage<object?>(e.Source, DragStartKey, value);
-                            object? converted = DragValue(start, e.ScreenTotalDelta.X, multiplier, fieldType);
-                            if (converted != null) onChange(converted);
+                            object? start = ctx.paper.GetElementStorage<object?>(e.Source, ctx.DragStartKey, ctx.value);
+                            object? converted = DragValue(start, e.ScreenTotalDelta.X, multiplier, ctx.fieldType);
+                            if (converted != null) ctx.onChange(converted);
                         })
                         .Cursor(PaperCursor.ResizeHorizontal);
                 }

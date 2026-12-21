@@ -185,67 +185,69 @@ public sealed class ScrollViewBuilder
         }
 
         ElementHandle outerHandle = default;
+
+
         ElementBuilder outer = _paper.Box(_id)
             .Width(_width).Height(_height)
             .Clip()
-            .OnScroll(e =>
+            .OnScroll((_paper, outerHandle, _wheelStep, _width, _height, _horizontal, _vertical), (ctx,e) =>
             {
-                if (!outerHandle.IsValid) return;
-                bool shift = _paper.IsKeyDown(PaperKey.LeftShift) || _paper.IsKeyDown(PaperKey.RightShift);
+                if (!ctx.outerHandle.IsValid) return;
+                bool shift = ctx._paper.IsKeyDown(PaperKey.LeftShift) || ctx._paper.IsKeyDown(PaperKey.RightShift);
 
                 // A tilting wheel or trackpad scrolls sideways directly. Shift+wheel, or the wheel on a
                 // horizontal only view, turns vertical scrolling sideways too.
-                float dx = e.DeltaX * (_wheelStep != 0 ? _wheelStep : SystemInformation.WheelDeltaPixelMultiplier.X);
-                float dy = e.Delta * (_wheelStep != 0 ? _wheelStep : SystemInformation.WheelDeltaPixelMultiplier.Y);
-                if (shift || !_vertical) { dx += dy; dy = 0f; }
+                float dx = e.DeltaX * (ctx._wheelStep != 0 ? ctx._wheelStep : SystemInformation.WheelDeltaPixelMultiplier.X);
+                float dy = e.Delta * (ctx._wheelStep != 0 ? ctx._wheelStep : SystemInformation.WheelDeltaPixelMultiplier.Y);
+                if (shift || !ctx._vertical) { dx += dy; dy = 0f; }
 
-                if (_horizontal && dx != 0f)
+                if (ctx._horizontal && dx != 0f)
                 {
-                    float prev = _paper.GetElementStorage(outerHandle, "scrollX", 0f);
-                    float contentW = _paper.GetElementStorage(outerHandle, "contentW", _width);
-                    float maxScroll = MathF.Max(0f, contentW - _width);
+                    float prev = ctx._paper.GetElementStorage(ctx.outerHandle, "scrollX", 0f);
+                    float contentW = ctx._paper.GetElementStorage(ctx.outerHandle, "contentW", ctx._width);
+                    float maxScroll = MathF.Max(0f, contentW - ctx._width);
                     float scroll = Clamp(prev - dx, 0f, maxScroll);
-                    _paper.SetElementStorage(outerHandle, "scrollX", scroll);
+                    _paper.SetElementStorage(ctx.outerHandle, "scrollX", scroll);
                     e.StopPropagation();
                 }
-                if (_vertical && dy != 0f)
+                if (ctx._vertical && dy != 0f)
                 {
-                    float prev = _paper.GetElementStorage(outerHandle, "scrollY", 0f);
-                    float contentH = _paper.GetElementStorage(outerHandle, "contentH", _height);
-                    float maxScroll = MathF.Max(0f, contentH - _height);
+                    float prev = _paper.GetElementStorage(ctx.outerHandle, "scrollY", 0f);
+                    float contentH = _paper.GetElementStorage(ctx.outerHandle, "contentH", ctx._height);
+                    float maxScroll = MathF.Max(0f, contentH - ctx._height);
                     float scroll = Clamp(prev - dy, 0f, maxScroll);
-                    _paper.SetElementStorage(outerHandle, "scrollY", scroll);
+                    ctx._paper.SetElementStorage(ctx.outerHandle, "scrollY", scroll);
                     e.StopPropagation();
                 }
             })
             // A touch or ray pointer scrolls by dragging the content itself. Drags bubble up from whatever the press
             // landed on, and a press that became a drag no longer clicks, so a tap still presses a button inside.
-            .OnDragStart(e =>
+            .OnDragStart((_paper, outerHandle), (ctx,e) =>
             {
-                if (!outerHandle.IsValid || _paper.PointerKind == PaperPointerKind.Mouse) return;
-                if (_paper.GetElementStorage(outerHandle, "barDrag", 0f) > 0.5f) return;
-                _paper.SetElementStorage(outerHandle, "contentDrag", 1f);
+                if (!ctx.outerHandle.IsValid || ctx._paper.PointerKind == PaperPointerKind.Mouse) return;
+                if (ctx._paper.GetElementStorage(ctx.outerHandle, "barDrag", 0f) > 0.5f) return;
+                ctx._paper.SetElementStorage(ctx.outerHandle, "contentDrag", 1f);
             })
-            .OnDragging(e =>
+            .OnDragging((_paper, outerHandle,_horizontal,_vertical,_width,_height), (ctx, e) =>
             {
-                if (!outerHandle.IsValid || _paper.GetElementStorage(outerHandle, "contentDrag", 0f) < 0.5f) return;
-                if (_horizontal)
+                if (!ctx.outerHandle.IsValid || ctx._paper.GetElementStorage(ctx.outerHandle, "contentDrag", 0f) < 0.5f) return;
+                if (ctx._horizontal)
                 {
-                    float contentW = _paper.GetElementStorage(outerHandle, "contentW", _width);
-                    float scroll = _paper.GetElementStorage(outerHandle, "scrollX", 0f) - (float)e.ScreenDelta.X;
-                    _paper.SetElementStorage(outerHandle, "scrollX", Clamp(scroll, 0f, MathF.Max(0f, contentW - _width)));
+                    float contentW = ctx._paper.GetElementStorage(ctx.outerHandle, "contentW", ctx._width);
+                    float scroll = ctx._paper.GetElementStorage(ctx.outerHandle, "scrollX", 0f) - (float)e.ScreenDelta.X;
+                    ctx._paper.SetElementStorage(ctx.outerHandle, "scrollX", Clamp(scroll, 0f, MathF.Max(0f, contentW - ctx._width)));
                 }
-                if (_vertical)
+                if (ctx._vertical)
                 {
-                    float contentH = _paper.GetElementStorage(outerHandle, "contentH", _height);
-                    float scroll = _paper.GetElementStorage(outerHandle, "scrollY", 0f) - (float)e.ScreenDelta.Y;
-                    _paper.SetElementStorage(outerHandle, "scrollY", Clamp(scroll, 0f, MathF.Max(0f, contentH - _height)));
+                    float contentH = ctx._paper.GetElementStorage(ctx.outerHandle, "contentH", ctx._height);
+                    float scroll = ctx._paper.GetElementStorage(ctx.outerHandle, "scrollY", 0f) - (float)e.ScreenDelta.Y;
+                    ctx._paper.SetElementStorage(ctx.outerHandle, "scrollY", Clamp(scroll, 0f, MathF.Max(0f, contentH - ctx._height)));
                 }
                 e.StopPropagation();
             })
-            .OnDragEnd(e =>
+            .OnDragEnd((_paper, outerHandle),(ctx,e) =>
             {
-                if (outerHandle.IsValid) _paper.SetElementStorage(outerHandle, "contentDrag", 0f);
+                if (ctx.outerHandle.IsValid) ctx._paper.SetElementStorage(ctx.outerHandle, "contentDrag", 0f);
             });
 
         using (outer.Enter())
@@ -411,23 +413,23 @@ public sealed class ScrollViewBuilder
         // TotalDelta. The thumb itself moves with scroll each frame, which can confuse
         // delta-based tracking — pointer-anchored math is robust against that.
         ElementHandle capturedHandle = outerHandle;
-        thumb.OnDragStart(e =>
+        thumb.OnDragStart((_paper, capturedHandle, scrollY),(ctx,e) =>
         {
-            _paper.SetElementStorage(capturedHandle, "vDragStartScroll", scrollY);
-            _paper.SetElementStorage(capturedHandle, "vDragStartY", (float)e.LocalPosition.Y);
-            _paper.SetElementStorage(capturedHandle, "barDrag", 1f);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "vDragStartScroll", ctx.scrollY);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "vDragStartY", (float)e.LocalPosition.Y);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "barDrag", 1f);
         });
-        thumb.OnDragging(e =>
+        thumb.OnDragging((_paper, capturedHandle, trackH, thumbH, maxScroll), (ctx, e) =>
         {
-            float dragRange = trackH - thumbH;
+            float dragRange = ctx.trackH - ctx.thumbH;
             if (dragRange <= 0.001f) return;
-            float startScroll = _paper.GetElementStorage(capturedHandle, "vDragStartScroll", 0f);
-            float startY = _paper.GetElementStorage(capturedHandle, "vDragStartY", 0f);
+            float startScroll = ctx._paper.GetElementStorage(ctx.capturedHandle, "vDragStartScroll", 0f);
+            float startY = ctx._paper.GetElementStorage(ctx.capturedHandle, "vDragStartY", 0f);
             float deltaY = (float)e.LocalPosition.Y - startY;
-            float ns = Clamp(startScroll + deltaY * (maxScroll / dragRange), 0f, maxScroll);
-            _paper.SetElementStorage(capturedHandle, "scrollY", ns);
+            float ns = Clamp(startScroll + deltaY * (ctx.maxScroll / dragRange), 0f, ctx.maxScroll);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "scrollY", ns);
         });
-        thumb.OnDragEnd(e => _paper.SetElementStorage(capturedHandle, "barDrag", 0f));
+        thumb.OnDragEnd((_paper, capturedHandle), (ctx, e) => ctx._paper.SetElementStorage(ctx.capturedHandle, "barDrag", 0f));
     }
 
     private void DrawHorizontalScrollbar(ElementHandle outerHandle, OrigamiRamp ramp, float scrollX, float contentW, float vBarW, float vis)
@@ -450,23 +452,23 @@ public sealed class ScrollViewBuilder
             .Hovered.BackgroundColor(WithScaledAlpha(ScrollThumbHoverColor(), vis)).End();
 
         ElementHandle capturedHandle = outerHandle;
-        thumb.OnDragStart(e =>
+        thumb.OnDragStart((_paper, capturedHandle, scrollX), (ctx,e) =>
         {
-            _paper.SetElementStorage(capturedHandle, "hDragStartScroll", scrollX);
-            _paper.SetElementStorage(capturedHandle, "hDragStartX", (float)e.LocalPosition.X);
-            _paper.SetElementStorage(capturedHandle, "barDrag", 1f);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "hDragStartScroll", ctx.scrollX);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "hDragStartX", (float)e.LocalPosition.X);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "barDrag", 1f);
         });
-        thumb.OnDragging(e =>
+        thumb.OnDragging((_paper, capturedHandle, trackW, thumbW, maxScroll), (ctx, e) =>
         {
-            float dragRange = trackW - thumbW;
+            float dragRange = ctx.trackW - ctx.thumbW;
             if (dragRange <= 0.001f) return;
-            float startScroll = _paper.GetElementStorage(capturedHandle, "hDragStartScroll", 0f);
-            float startX = _paper.GetElementStorage(capturedHandle, "hDragStartX", 0f);
+            float startScroll = ctx._paper.GetElementStorage(ctx.capturedHandle, "hDragStartScroll", 0f);
+            float startX = ctx._paper.GetElementStorage(ctx.capturedHandle, "hDragStartX", 0f);
             float deltaX = (float)e.LocalPosition.X - startX;
-            float ns = Clamp(startScroll + deltaX * (maxScroll / dragRange), 0f, maxScroll);
-            _paper.SetElementStorage(capturedHandle, "scrollX", ns);
+            float ns = Clamp(startScroll + deltaX * (ctx.maxScroll / dragRange), 0f, ctx.maxScroll);
+            ctx._paper.SetElementStorage(ctx.capturedHandle, "scrollX", ns);
         });
-        thumb.OnDragEnd(e => _paper.SetElementStorage(capturedHandle, "barDrag", 0f));
+        thumb.OnDragEnd((_paper, capturedHandle), (ctx, e) => ctx._paper.SetElementStorage(ctx.capturedHandle, "barDrag", 0f));
     }
 
     // Kept in element storage as one object per axis and updated in place, so easing a scroll view
