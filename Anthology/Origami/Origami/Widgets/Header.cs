@@ -225,7 +225,7 @@ public sealed class HeaderBuilder
         {
             Action click = _onClick;
             if (!isComponent) box.Rounded(rounding);
-            box.OnClick(_ => click());
+            box.OnClick(click);
             box.Hovered.BackgroundColor(_theme.Hover).End(); // hover
         }
         else

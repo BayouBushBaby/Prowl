@@ -301,17 +301,17 @@ public sealed class ButtonBuilder
             if (_onClick != null)
             {
                 Action click = _onClick;
-                box.OnClick(_ => click());
+                box.OnClick(click);
             }
             if (_onRightClick != null)
             {
                 Action rc = _onRightClick;
-                box.OnRightClick(_ => rc());
+                box.OnRightClick(rc);
             }
             if (_onDoubleClick != null)
             {
                 Action dc = _onDoubleClick;
-                box.OnDoubleClick(_ => dc());
+                box.OnDoubleClick(dc);
             }
         }
 

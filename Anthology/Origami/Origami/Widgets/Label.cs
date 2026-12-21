@@ -420,7 +420,7 @@ public sealed class LabelBuilder
         if (clickable)
         {
             Action click = _onClick!;
-            box.OnClick(_ => click());
+            box.OnClick(click);
         }
         else if (!needsHover)
         {
