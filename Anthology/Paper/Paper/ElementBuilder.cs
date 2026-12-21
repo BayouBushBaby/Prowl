@@ -2262,47 +2262,47 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
             });
         }
 
-        var callbackContext = new InputTextContext(this, settings, value, isMultiLine, onChange);
+        var context = (builder : this, settings, value, isMultiLine, onChange);
 
         // Handle focus changes
-        OnFocusChange(callbackContext.RentCallback<FocusEvent>((state, e) =>
+        OnFocusChange(context, (ctx,e) =>
         {
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
             currentState.IsFocused = e.IsFocused;
 
             if (e.IsFocused)
             {
-                if (state.Settings.SelectAllOnFocus && currentState.Value.Length > 0)
+                if (ctx.settings.SelectAllOnFocus && currentState.Value.Length > 0)
                 {
                     currentState.SelectionStart = 0;
                     currentState.SelectionEnd = currentState.Value.Length;
                     currentState.CursorPosition = currentState.Value.Length;
                 }
-                else if (!state.Builder._paper.IsPointerPressed(PaperMouseBtn.Left))
+                else if (!ctx.builder._paper.IsPointerPressed(PaperMouseBtn.Left))
                 {
                     currentState.CursorPosition = currentState.Value.Length;
                     currentState.ClearSelection();
                 }
-                state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
+                ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
             }
-            state.Builder.SaveTextInputState(currentState);
-        }));
+            ctx.builder.SaveTextInputState(currentState);
+        });
 
         // Handle mouse clicks for cursor positioning and Shift+Click range selection
-        OnPress(callbackContext.RentCallback<ClickEvent>((state, e) =>
+        OnPress(context, (ctx, e) =>
         {
             if (e.Button != PaperMouseBtn.Left)
                 return;
 
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
             currentState.GoalX = null;
-            float clickPos = e.RelativePosition.X - state.Builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
-            float clickPosY = state.IsMultiLine ? e.RelativePosition.Y - state.Builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
+            float clickPos = e.RelativePosition.X - ctx.builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
+            float clickPosY = ctx.isMultiLine ? e.RelativePosition.Y - ctx.builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
             int newPosition = Maths.Clamp(
-                state.Builder.CalculateTextPosition(currentState.Value, state.Settings, state.IsMultiLine, clickPos, clickPosY),
+                ctx.builder.CalculateTextPosition(currentState.Value, ctx.settings, ctx.isMultiLine, clickPos, clickPosY),
                 0, currentState.Value.Length);
 
-            if (state.Builder.IsShiftPressed())
+            if (ctx.builder.IsShiftPressed())
             {
                 // Shift+Click: Extend or create selection to clicked position
                 if (currentState.SelectionStart < 0)
@@ -2320,18 +2320,18 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
                 currentState.ClearSelection();
             }
 
-            state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
-            state.Builder.SaveTextInputState(currentState);
-        }));
+            ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
+            ctx.builder.SaveTextInputState(currentState);
+        });
 
         // Handle double-click for word selection
-        OnDoubleClick(callbackContext.RentCallback<ClickEvent>((state, e) =>
+        OnDoubleClick(context, (ctx, e) =>
         {
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
-            float clickPos = e.RelativePosition.X - state.Builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
-            float clickPosY = state.IsMultiLine ? e.RelativePosition.Y - state.Builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
+            float clickPos = e.RelativePosition.X - ctx.builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
+            float clickPosY = ctx.isMultiLine ? e.RelativePosition.Y - ctx.builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
             int clickPosition = Maths.Clamp(
-                state.Builder.CalculateTextPosition(currentState.Value, state.Settings, state.IsMultiLine, clickPos, clickPosY),
+                ctx.builder.CalculateTextPosition(currentState.Value, ctx.settings, ctx.isMultiLine, clickPos, clickPosY),
                 0, currentState.Value.Length);
 
             // Select the word at the clicked position. Word boundaries are computed against the real string - masked text has no real word boundaries (it's all the same glyph).
@@ -2341,43 +2341,43 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
                 currentState.SelectionStart = wordStart;
                 currentState.SelectionEnd = wordEnd;
                 currentState.CursorPosition = wordEnd;
-                state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
-                state.Builder.SaveTextInputState(currentState);
+                ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
+                ctx.builder.SaveTextInputState(currentState);
             }
-        }));
+        });
 
         // Handle dragging for text selection
-        OnDragStart(callbackContext.RentCallback<DragEvent>((state, e) =>
+        OnDragStart(context, (ctx, e) =>
         {
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
-            float dragPos = e.RelativePosition.X - state.Builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
-            float dragPosY = state.IsMultiLine ? e.RelativePosition.Y - state.Builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
-            int pos = Maths.Clamp(state.Builder.CalculateTextPosition(currentState.Value, state.Settings, state.IsMultiLine, dragPos, dragPosY), 0, currentState.Value.Length);
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
+            float dragPos = e.RelativePosition.X - ctx.builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
+            float dragPosY = ctx.isMultiLine ? e.RelativePosition.Y - ctx.builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
+            int pos = Maths.Clamp(ctx.builder.CalculateTextPosition(currentState.Value, ctx.settings, ctx.isMultiLine, dragPos, dragPosY), 0, currentState.Value.Length);
 
             currentState.CursorPosition = pos;
             currentState.SelectionStart = pos;
             currentState.SelectionEnd = pos;
-            state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
-            state.Builder.SaveTextInputState(currentState);
-        }));
+            ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
+            ctx.builder.SaveTextInputState(currentState);
+        });
 
-        OnDragging(callbackContext.RentCallback<DragEvent>((state, e) =>
+        OnDragging(context, (ctx, e) =>
         {
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
             if (currentState.SelectionStart < 0) return;
 
             // Auto-scroll when dragging near edges
             const float EdgeScrollSensitivity = 20.0f;
             const float ScrollSpeed = 2.0f;
 
-            Rect area = state.Builder.TextInputArea;
+            Rect area = ctx.builder.TextInputArea;
             Float2 local = e.RelativePosition - area.Min;
             if (local.X < EdgeScrollSensitivity)
                 currentState.ScrollOffsetX = Maths.Max(0, currentState.ScrollOffsetX - ScrollSpeed);
             else if (local.X > area.Size.X - EdgeScrollSensitivity)
                 currentState.ScrollOffsetX += ScrollSpeed;
 
-            if (state.IsMultiLine)
+            if (ctx.isMultiLine)
             {
                 if (local.Y < EdgeScrollSensitivity)
                     currentState.ScrollOffsetY = Maths.Max(0, currentState.ScrollOffsetY - ScrollSpeed);
@@ -2387,87 +2387,87 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
 
             // Clamp scroll offsets after auto-scroll (textLayout.Size is pixel-space; convert
             // to logical via FramebufferScale).
-            TextLayoutSettings layoutSettings = state.Builder.CreateTextLayoutSettings(state.Settings, state.IsMultiLine, area.Size.X);
+            TextLayoutSettings layoutSettings = ctx.builder.CreateTextLayoutSettings(ctx.settings, ctx.isMultiLine, area.Size.X);
             string displayValue = currentState.Value;
-            TextLayout textLayout = state.Builder._paper.CreateLayout(displayValue, layoutSettings);
+            TextLayout textLayout = ctx.builder._paper.CreateLayout(displayValue, layoutSettings);
             float visibleWidth = area.Size.X;
             float visibleHeight = area.Size.Y;
-            float invFb = 1.0f / state.Builder._paper.Canvas.FramebufferScale;
+            float invFb = 1.0f / ctx.builder._paper.Canvas.FramebufferScale;
             currentState.ClampScrollOffsets((float)textLayout.Size.X * invFb, (float)textLayout.Size.Y * invFb, visibleWidth, visibleHeight);
 
-            float dragPos = e.RelativePosition.X - state.Builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
-            float dragPosY = state.IsMultiLine ? e.RelativePosition.Y - state.Builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
-            int pos = Maths.Clamp(state.Builder.CalculateTextPosition(displayValue, state.Settings, state.IsMultiLine, dragPos, dragPosY), 0, currentState.Value.Length);
+            float dragPos = e.RelativePosition.X - ctx.builder.TextInputArea.Min.X + currentState.ScrollOffsetX;
+            float dragPosY = ctx.isMultiLine ? e.RelativePosition.Y - ctx.builder.TextInputArea.Min.Y + currentState.ScrollOffsetY : 0;
+            int pos = Maths.Clamp(ctx.builder.CalculateTextPosition(displayValue, ctx.settings, ctx.isMultiLine, dragPos, dragPosY), 0, currentState.Value.Length);
 
             currentState.CursorPosition = pos;
             currentState.SelectionEnd = pos;
             currentState.GoalX = null;
-            state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
-            state.Builder.SaveTextInputState(currentState);
-        }));
+            ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
+            ctx.builder.SaveTextInputState(currentState);
+        });
 
         // Handle keyboard input
-        OnKeyPressed(callbackContext.RentCallback<KeyEvent>((state, e) =>
+        OnKeyPressed(context, (ctx, e) =>
         {
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
             if (!currentState.IsFocused) return;
 
-            bool valueChanged = state.Builder.ProcessKeyCommand(ref currentState, e.Key, state.Settings);
+            bool valueChanged = ctx.builder.ProcessKeyCommand(ref currentState, e.Key, ctx.settings);
 
-            state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
-            state.Builder.SaveTextInputState(currentState);
+            ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
+            ctx.builder.SaveTextInputState(currentState);
 
             if (valueChanged)
-                state.OnChange?.Invoke(currentState.Value);
-        }));
+                ctx.onChange?.Invoke(currentState.Value);
+        });
 
         // Handle character input
-        OnTextInput(callbackContext.RentCallback<TextInputEvent>((state, e) =>
+        OnTextInput(context, (ctx, e) =>
         {
-            TextInputState currentState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
-            if (!currentState.IsFocused || char.IsControl(e.Character) || state.Settings.ReadOnly) return;
+            TextInputState currentState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
+            if (!currentState.IsFocused || char.IsControl(e.Character) || ctx.settings.ReadOnly) return;
 
             // Apply character filter if set
-            if (state.Settings.CharFilter != null && !state.Settings.CharFilter(e.Character, currentState.Value))
+            if (ctx.settings.CharFilter != null && !ctx.settings.CharFilter(e.Character, currentState.Value))
                 return;
 
             // Check max length
-            if (state.Settings.MaxLength > 0 && currentState.Value.Length >= state.Settings.MaxLength && !currentState.HasSelection)
+            if (ctx.settings.MaxLength > 0 && currentState.Value.Length >= ctx.settings.MaxLength && !currentState.HasSelection)
                 return;
 
             if (currentState.HasSelection) currentState.DeleteSelection();
 
             // For single-line, don't allow newlines
-            if (!state.IsMultiLine && (e.Character == '\n' || e.Character == '\r'))
+            if (!ctx.isMultiLine && (e.Character == '\n' || e.Character == '\r'))
                 return;
 
             currentState.Value = currentState.Value.Insert(currentState.CursorPosition, e.Character.ToString());
             currentState.CursorPosition++;
             currentState.GoalX = null;
 
-            state.Builder.EnsureCursorVisible(ref currentState, state.Settings, state.IsMultiLine);
-            state.Builder.SaveTextInputState(currentState);
-            state.OnChange?.Invoke(currentState.Value);
-        }));
+            ctx.builder.EnsureCursorVisible(ref currentState, ctx.settings, ctx.isMultiLine);
+            ctx.builder.SaveTextInputState(currentState);
+            ctx.onChange?.Invoke(currentState.Value);
+        });
 
         // Render cursor and selection
-        OnPostLayout(callbackContext, (state, elHandle, rect) =>
+        OnPostLayout(context, (ctx, elHandle, rect) =>
         {
-            TextInputState layoutState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
+            TextInputState layoutState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
             if (layoutState.RevealCursor)
             {
-                state.Builder.EnsureCursorVisible(ref layoutState, state.Settings, state.IsMultiLine);
-                state.Builder.SaveTextInputState(layoutState);
+                ctx.builder.EnsureCursorVisible(ref layoutState, ctx.settings, ctx.isMultiLine);
+                ctx.builder.SaveTextInputState(layoutState);
             }
             else if (layoutState.ScrollOffsetX != 0 || layoutState.ScrollOffsetY != 0)
             {
-                state.Builder.ClampScrollToContent(ref layoutState, state.Settings, state.IsMultiLine);
-                state.Builder.SaveTextInputState(layoutState);
+                ctx.builder.ClampScrollToContent(ref layoutState, ctx.settings, ctx.isMultiLine);
+                ctx.builder.SaveTextInputState(layoutState);
             }
 
-            state.Builder._paper.Draw(ref elHandle, (canvas, r) =>
+            ctx.builder._paper.Draw(ref elHandle, (canvas, r) =>
             {
-                TextInputState renderState = state.Builder.LoadTextInputState(state.Value, state.IsMultiLine);
+                TextInputState renderState = ctx.builder.LoadTextInputState(ctx.value, ctx.isMultiLine);
                 Rect content = elHandle.Data.ContentRect;
                 r = new Rect(r.Min + content.Min, r.Min + content.Max);
 
@@ -2482,28 +2482,28 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
                 // The layout settings carry the mask, so what is drawn is the real string and
                 // cursor, selection and clipboard all stay on it too.
                 bool empty = string.IsNullOrEmpty(renderState.Value);
-                string shown = empty ? state.Settings.Placeholder : renderState.Value;
-                InputText text = state.Builder.LayoutInput(renderState.Value, state.Settings, state.IsMultiLine, r.Size);
+                string shown = empty ? ctx.settings.Placeholder : renderState.Value;
+                InputText text = ctx.builder.LayoutInput(renderState.Value, ctx.settings, ctx.isMultiLine, r.Size);
                 if (!string.IsNullOrEmpty(shown))
                 {
-                    InputText drawn = empty ? state.Builder.LayoutInput(shown, state.Settings, state.IsMultiLine, r.Size) : text;
+                    InputText drawn = empty ? ctx.builder.LayoutInput(shown, ctx.settings, ctx.isMultiLine, r.Size) : text;
                     TextLayout shownLayout = drawn.Layout;
                     // Left aligned text is the layout hit testing already uses. Other alignments need their own.
                     if (drawn.AlignX > 0)
                     {
-                        TextLayoutSettings drawSettings = state.Builder.CreateTextLayoutSettings(state.Settings, state.IsMultiLine, drawn.AlignWidth);
+                        TextLayoutSettings drawSettings = ctx.builder.CreateTextLayoutSettings(ctx.settings, ctx.isMultiLine, drawn.AlignWidth);
                         drawSettings.Alignment = drawn.ScribeAlignment;
-                        shownLayout = state.Builder.InputLayout(shown, drawSettings);
+                        shownLayout = ctx.builder.InputLayout(shown, drawSettings);
                     }
                     Paper.ApplyTextEffect(canvas, elHandle.Data._elementStyle);
-                    canvas.DrawLayout(shownLayout, r.Min.X, r.Min.Y + drawn.OffsetY, empty ? state.Settings.PlaceholderColor : state.Settings.TextColor);
+                    canvas.DrawLayout(shownLayout, r.Min.X, r.Min.Y + drawn.OffsetY, empty ? ctx.settings.PlaceholderColor : ctx.settings.TextColor);
                     canvas.ClearTextEffect();
                 }
 
                 // Draw selection and cursor if focused
                 if (renderState.IsFocused)
                 {
-                    state.Builder._paper.CaptureKeyboard();
+                    ctx.builder._paper.CaptureKeyboard();
 
                     if (renderState.HasSelection)
                     {
@@ -2528,7 +2528,7 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
                     }
 
                     // Draw blinking cursor
-                    if ((int)((state.Builder._paper.Time - renderState.BlinkStart) * 2) % 2 == 0)
+                    if ((int)((ctx.builder._paper.Time - renderState.BlinkStart) * 2) % 2 == 0)
                     {
                         Float2 cursorPos = text.CursorAt(renderState.CursorPosition);
                         float cursorX = r.Min.X + cursorPos.X;
@@ -2537,7 +2537,7 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
                         canvas.BeginPath();
                         canvas.MoveTo(cursorX, cursorY);
                         canvas.LineTo(cursorX, cursorY + fontSize);
-                        canvas.SetStrokeColor(state.Settings.TextColor);
+                        canvas.SetStrokeColor(ctx.settings.TextColor);
                         canvas.SetStrokeWidth(1);
                         canvas.Stroke();
                     }
@@ -2623,31 +2623,7 @@ public sealed class ElementBuilder : StyleSetterBase<ElementBuilder>, IDisposabl
 
     }
 
-    /// <summary>Holds data needed for InputText callbacks.</summary>
-    private readonly struct InputTextContext
-    {
-        public readonly ElementBuilder Builder;
-        public readonly TextInputSettings Settings;
-        public readonly string Value;
-        public readonly bool IsMultiLine;
-        public readonly Action<string>? OnChange;
-
-        internal InputTextContext(ElementBuilder builder, TextInputSettings settings, string value, bool isMultiLine, Action<string>? onChange)
-        {
-            Builder = builder;
-            Settings = settings;
-            Value = value;
-            IsMultiLine = isMultiLine;
-            OnChange = onChange;
-        }
-
-        /// <summary>Gets a pooled callback that passes the current state to the handler when invoked.</summary>
-        internal Action<TEvent> RentCallback<TEvent>(Action<InputTextContext, TEvent> handler)
-        {
-            return StateHandler<InputTextContext, TEvent>.Rent(Builder._paper, this, handler);
-        }
-    }
-
+   
 
     private InputText LayoutInput(string text, TextInputSettings settings, bool isMultiLine, Float2 area)
     {

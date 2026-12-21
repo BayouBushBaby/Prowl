@@ -26,6 +26,8 @@ namespace Prowl.OrigamiUI;
 /// </remarks>
 public sealed class TextFieldBuilder
 {
+    static readonly Action s_emptyAction = () => { };
+
     private readonly Paper _paper;
     private readonly string _id;
     private readonly OrigamiTheme _theme;
@@ -382,21 +384,23 @@ public sealed class TextFieldBuilder
                         if (_readOnly) pfx.IsNotInteractable();
                         else
                         {
+
                             float r = MathF.Max(0f, _theme.Metrics.Rounding - 1f);
+
                             Action<float> d = _prefixDrag;
-                            Action? start = _prefixDragStart;
-                            Action? end = _prefixDragEnd;
+                            Action start = _prefixDragStart is null ? s_emptyAction : _prefixDragStart;  
+                            Action end = _prefixDragEnd is null ? s_emptyAction : _prefixDragEnd;
                             pfx.Rounded(r, 0f, 0f, r)
                                .Hovered.BackgroundColor(_theme.Hover).End()
-                               .OnDragStart(_ => start?.Invoke())
+                               .OnDragStart(start)
                                // Wrap the pointer so scrubbing never runs out of screen; PointerDelta
                                // stays continuous across the wrap, so the maths here is unchanged.
-                               .OnDragging(_ =>
+                               .OnDragging((paper: _paper, d),(ctx,_) =>
                                {
-                                   _paper.WrapPointer();
-                                   d((float)_paper.PointerDelta.X);
+                                   ctx.paper.WrapPointer();
+                                   ctx.d((float)ctx.paper.PointerDelta.X);
                                })
-                               .OnDragEnd(_ => end?.Invoke())
+                               .OnDragEnd(end)
                                .Cursor(PaperCursor.ResizeHorizontal);
                         }
                     }
@@ -584,7 +588,7 @@ public sealed class TextFieldBuilder
         if (click != null)
         {
             box.Hovered.TextColor(_theme.Ink.C500).End();
-            box.OnClick(_ => click()).Cursor(PaperCursor.Pointer);
+            box.OnClick(click).Cursor(PaperCursor.Pointer);
         }
         else
         {
@@ -597,7 +601,7 @@ public sealed class TextFieldBuilder
         ElementBuilder box = _paper.Box(id).Width(16).Height(_height).Margin(leftPad, rightPad, 0, 0)
             .Icon(_paper, icon, color, size: 15f);
 
-        if (click != null) box.OnClick(_ => click()).Cursor(PaperCursor.Pointer);
+        if (click != null) box.OnClick(click).Cursor(PaperCursor.Pointer);
         else box.IsNotInteractable();
     }
 
@@ -605,7 +609,7 @@ public sealed class TextFieldBuilder
     private void DrawVecIcon(string id, string kind, Color color, float leftPad, float rightPad, Action? click, float fieldH)
     {
         ElementBuilder box = _paper.Box(id).Width(16).Height(fieldH).Margin(leftPad, rightPad, 0, 0);
-        if (click != null) box.OnClick(_ => click()).Cursor(PaperCursor.Pointer);
+        if (click != null) box.OnClick(click).Cursor(PaperCursor.Pointer);
         else box.IsNotInteractable();
         box.OnPostLayout((h, r) => _paper.Draw(ref h, (canvas, rr) =>
         {

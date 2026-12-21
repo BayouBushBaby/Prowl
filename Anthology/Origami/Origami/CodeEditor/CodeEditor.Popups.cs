@@ -1503,7 +1503,7 @@ public sealed partial class CodeEditor
             .Text(label, font).FontSize(PopupFontSize).TextColor((SDColor)(active ? pal.PopupText : pal.PopupTextDim))
             .Alignment(PaperUI.TextAlignment.MiddleCenter)
             .IsNotFocusable()
-            .OnClick(_ => onClick());
+            .OnClick(onClick);
     }
 
     private void BuildFindBar(Paper paper, string id, FontFile font)

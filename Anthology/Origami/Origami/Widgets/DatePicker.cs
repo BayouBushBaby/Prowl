@@ -477,7 +477,7 @@ internal static class OrigamiCalendar
     private static void Chevron(Paper paper, string id, bool left, float size, Color color, Action? onClick)
     {
         ElementBuilder b = paper.Box(id).Width(size).Height(size).Rounded(DayRound);
-        if (onClick != null) b.Hovered.BackgroundColor(Origami.Current.Hover).End().OnClick(_ => onClick());
+        if (onClick != null) b.Hovered.BackgroundColor(Origami.Current.Hover).End().OnClick(onClick);
         else b.IsNotInteractable();
 
         using (b.Enter())
