@@ -742,39 +742,45 @@ public sealed class TreeBuilder
         // Click handling
         if (!disabled)
         {
+
             ElementHandle content = _content;
-            row.OnPress(_ =>
+
+           
+
+            row.OnPress((_paper, _content, _stateHandle, capturedNode), (ctx,e) =>
             {
-                KeyNav.MarkPressed(_paper, content);
-                _paper.SetElementStorage(stateHandle, CursorKey, capturedNode.Id);
+                KeyNav.MarkPressed(ctx._paper, ctx._content);
+                ctx._paper.SetElementStorage(ctx._stateHandle, CursorKey, ctx.capturedNode.Id);
             });
 
             if (_multiSelect && _onSelectPreview != null)
             {
-                row.OnPress(e =>
+                row.OnPress((_paper, capturedNode, capturedIndex, _onSelectPreview), (ctx, e) =>
                 {
                     e.StopPropagation();
-                    bool ctrl = _paper.IsCommandDown();
-                    bool shift = _paper.IsKeyDown(PaperKey.LeftShift) || _paper.IsKeyDown(PaperKey.RightShift);
-                    _onSelectPreview(new TreeNodeEvent(capturedNode, capturedIndex), ctrl, shift);
+                    bool ctrl = ctx._paper.IsCommandDown();
+                    bool shift = ctx._paper.IsKeyDown(PaperKey.LeftShift) || ctx._paper.IsKeyDown(PaperKey.RightShift);
+                    ctx._onSelectPreview(new TreeNodeEvent(ctx.capturedNode, ctx.capturedIndex), ctrl, shift);
                 });
             }
+
             if (_multiSelect && _onSelectModified != null)
             {
-                row.OnClick(e =>
+                row.OnClick((_paper, capturedNode, capturedIndex, _onSelectModified), (ctx, e) =>
                 {
                     e.StopPropagation();
-                    bool ctrl = _paper.IsCommandDown();
-                    bool shift = _paper.IsKeyDown(PaperKey.LeftShift) || _paper.IsKeyDown(PaperKey.RightShift);
-                    _onSelectModified(new TreeNodeEvent(capturedNode, capturedIndex), ctrl, shift);
+                    bool ctrl = ctx._paper.IsCommandDown();
+                    bool shift = ctx._paper.IsKeyDown(PaperKey.LeftShift) || ctx._paper.IsKeyDown(PaperKey.RightShift);
+                    ctx._onSelectModified(new TreeNodeEvent(ctx.capturedNode, ctx.capturedIndex), ctrl, shift);
                 });
             }
+
             if (!_multiSelect && _onSelect != null)
             {
-                row.OnClick(e =>
+                row.OnClick((capturedNode, capturedIndex, _onSelect), (ctx, e) =>
                 {
                     e.StopPropagation();
-                    _onSelect(new TreeNodeEvent(capturedNode, capturedIndex));
+                    _onSelect(new TreeNodeEvent(ctx.capturedNode, ctx.capturedIndex));
                 });
             }
 
@@ -782,34 +788,38 @@ public sealed class TreeBuilder
                 row.Cursor(PaperCursor.Pointer);
 
             if (_onDoubleClick != null)
-                row.OnDoubleClick(e =>
+                row.OnDoubleClick((capturedNode, capturedIndex, _onDoubleClick), (ctx, e) =>
                 {
                     e.StopPropagation();
-                    _onDoubleClick(new TreeNodeEvent(capturedNode, capturedIndex));
+                    ctx._onDoubleClick(new TreeNodeEvent(ctx.capturedNode, ctx.capturedIndex));
                 });
 
             if (_onRightClick != null)
-                row.OnRightClick(e =>
+                row.OnRightClick((capturedNode, capturedIndex, _onRightClick), (ctx, e) =>
                 {
                     e.StopPropagation();
-                    _onRightClick(new TreeNodeEvent(capturedNode, capturedIndex));
+                    ctx._onRightClick(new TreeNodeEvent(ctx.capturedNode, ctx.capturedIndex));
                 });
 
             // Drag
             if (_canDrag == null || _canDrag(node))
             {
+
                 if (_onDragStart != null)
-                    row.OnDragStart(_ => _onDragStart(capturedNode)).CursorDragging(PaperCursor.Grabbing);
+                    row.OnDragStart((capturedNode, _onDragStart),(ctx,e)
+                        => ctx._onDragStart(ctx.capturedNode)).CursorDragging(PaperCursor.Grabbing);
+
                 if (_onDragEnd != null)
-                    row.OnDragEnd(_ => _onDragEnd(capturedNode));
+                    row.OnDragEnd((capturedNode, _onDragEnd), (ctx, e)
+                        => ctx._onDragEnd(ctx.capturedNode));
             }
 
             // Hover (for drag-drop position tracking)
             if (_onHover != null)
             {
-                row.OnHover(capturedNode, (n, e) =>
+                row.OnHover((capturedNode, _onHover), (ctx, e) =>
                 {
-                    _onHover(n, (float)e.NormalizedPosition.Y);
+                    ctx._onHover(ctx.capturedNode, (float)e.NormalizedPosition.Y);
                 });
             }
         }

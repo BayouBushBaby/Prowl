@@ -800,7 +800,7 @@ public static class PropertyGridRenderer
                     }
                     MoveTo(cur, target);
                 })
-                .OnDragEnd(_ => paper.SetElementStorage(colEl, "dragSk", (string?)null))
+                .OnDragEnd(colEl,(handle,_) => paper.SetElementStorage(handle, "dragSk", (string?)null))
                 .Cursor(PaperCursor.Grab).CursorDragging(PaperCursor.Grabbing);
         }
 
