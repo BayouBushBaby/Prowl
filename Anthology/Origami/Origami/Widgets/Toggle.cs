@@ -414,7 +414,7 @@ public sealed class ToggleBuilder
         {
             // Fade the whole control to ~40% (prototype disabled toggle is just dimmed, not recoloured).
             trackBg = Color.FromArgb((int)(trackBg.A * 0.4f), trackBg.R, trackBg.G, trackBg.B);
-            knobFill = _theme.Ink.C300;
+            knobFill = _theme.ReadOnlyColor;
         }
 
         string? onText = _onText, offText = _offText, onGlyph = _onGlyph, offGlyph = _offGlyph;

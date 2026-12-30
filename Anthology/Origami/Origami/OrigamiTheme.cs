@@ -109,7 +109,7 @@ public sealed class OrigamiTheme
     public Color IntTag => Blue.C500;
 
     /// <summary>Text Color when Origami is read only</summary>
-    public Color ReadOnlyTextColor => WithAlpha(Ink.C300, 90);
+    public Color ReadOnlyColor => WithAlpha(Ink.C300, 90);
 
     /// <summary>Return <paramref name="c"/> with a new alpha (0-255). Handy for state overlays.</summary>
     public static Color WithAlpha(Color c, int a) => Color.FromArgb(a, c.R, c.G, c.B);
@@ -274,7 +274,7 @@ public sealed class OrigamiTheme
     public Color ResolveTextColor(Color? color, bool isReadOnly, OrigamiVariant? variant = null)
     {
         var theme = Origami.Current;
-        if (isReadOnly) return theme.ReadOnlyTextColor;
+        if (isReadOnly) return theme.ReadOnlyColor;
         else if (color.HasValue) return color.Value;
         else if (variant.HasValue is false) return theme.Ink.C400;
         else if (variant.Value == OrigamiVariant.Default) return theme.Ink.C400;
