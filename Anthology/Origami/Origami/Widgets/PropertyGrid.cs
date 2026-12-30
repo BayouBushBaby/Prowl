@@ -451,6 +451,7 @@ public static class PropertyGridRenderer
         OrigamiMetrics m = theme.Metrics;
         Scribe.FontFile? font = theme.Font;
         OrigamiRamp ink = theme.Ink;
+        bool isReadOnly = Origami.IsReadOnly;
 
         // Complex collections (element type has its own fields) span the full section width with a
         // self-labelled header. Simple collections (leaf element types like Material refs, colors,
@@ -503,7 +504,7 @@ public static class PropertyGridRenderer
                     .Width(m.LabelColumnWidth).Height(m.RowHeight)
                     .Margin(0, 0, isLeafCollection ? UnitValue.Pixels(4) : UnitValue.Stretch(), UnitValue.Stretch())
                     .Text(label, font)
-                    .TextColor(isMixed ? theme.Amber.C400 : isOverridden ? theme.Primary.C700 : ink.C300)
+                    .TextColor(isMixed ? theme.Amber.C400 : isOverridden ? theme.Primary.C700 : ink.C300, isReadOnly)
                     .FontSize(m.FontSize).Alignment(TextAlignment.MiddleLeft).TextTruncate()
                     .TooltipIfTruncated(label);
 

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection.Emit;
 
 using Prowl.PaperUI;
 using Prowl.Vector;
@@ -744,6 +745,11 @@ public static partial class Origami
             setter((TEnum)Enum.ToObject(typeof(TEnum), combined));
         }, nonZero, Current);
     }
+
+
+    internal static ElementBuilder TextColor(this ElementBuilder b, Color? color, bool isReadOnly, OrigamiVariant? variant = null)
+        => b.TextColor(Origami.Current.ResolveTextColor(color, isReadOnly, variant));
+
 }
 
 /// <summary>

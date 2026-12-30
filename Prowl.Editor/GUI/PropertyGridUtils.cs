@@ -55,6 +55,7 @@ public static class PropertyGridUtils
         OrigamiTheme theme = Origami.Current;
         OrigamiMetrics m = theme.Metrics;
         float rh = m.RowHeight;
+        bool isReadOnly = Origami.IsReadOnly;
 
         // If no label is provided, then the object reference is an element in a list.
         bool hasLabel = !string.IsNullOrEmpty(label);
@@ -66,7 +67,7 @@ public static class PropertyGridUtils
             if (hasLabel)
                 paper.Box($"{id}_lbl")
                     .Width(m.LabelColumnWidth).Height(rh).Margin(0, UnitValue.Stretch())
-                    .Text(label, font).TextColor(theme.Ink.C300)
+                    .Text(label, font).TextColor(theme.ResolveTextColor(theme.Ink.C300, isReadOnly))
                     .FontSize(m.FontSize).Alignment(TextAlignment.MiddleLeft).TextTruncate()
                     .TooltipIfTruncated(label);
 
@@ -93,12 +94,12 @@ public static class PropertyGridUtils
                     .Width(UnitValue.Stretch()).Height(rh).Clip()
                     .IsNotInteractable()
                     .Text(displayName, font)
-                    .TextColor(hasValue ? theme.Ink.C500 : theme.Ink.C200)
+                    .TextColor(theme.ResolveTextColor(hasValue ?  theme.Ink.C500 : theme.Ink.C200, isReadOnly))
                     .FontSize(m.FontSize).Alignment(TextAlignment.MiddleLeft);
 
                 paper.Box($"{id}_pick")
                     .Width(18).Height(18).Rounded(m.SmallRounding).Margin(0, UnitValue.Stretch())
-                    .Text(EditorIcons.CircleDot, font).TextColor(theme.Ink.C200)
+                    .Text(EditorIcons.CircleDot, font).TextColor(theme.ResolveTextColor(theme.Ink.C200, isReadOnly))
                     .FontSize(12f).Alignment(TextAlignment.MiddleCenter)
                     .Hovered.BackgroundColor(theme.Hover).End()
                     .OnClick(onPick, (pick, e) => { e.StopPropagation(); pick(); });
