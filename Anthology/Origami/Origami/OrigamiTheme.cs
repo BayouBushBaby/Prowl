@@ -271,7 +271,7 @@ public sealed class OrigamiTheme
         C700 = Hex(c7),
     };
 
-    public Color ResolveTextColor(Color? color, bool isReadOnly, OrigamiVariant? variant = null)
+    public Color ResolveTextColor(Color? color, bool isReadOnly = false, OrigamiVariant? variant = null)
     {
         var theme = Origami.Current;
         if (isReadOnly) return theme.ReadOnlyColor;

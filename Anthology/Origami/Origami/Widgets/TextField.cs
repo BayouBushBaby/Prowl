@@ -363,7 +363,7 @@ public sealed class TextFieldBuilder
                     ElementBuilder pfx = _paper.Box("pfx")
                         .Height(fieldH).Width(UnitValue.Auto)
                         .Text(_prefixText!, font)
-                        .TextColor(_prefixColor ?? ink.C200)
+                        .TextColor(_prefixColor ?? ink.C200, _readOnly)
                         .Alignment(TextAlignment.MiddleCenter);
                     if (_prefixDrag != null)
                     {
@@ -406,7 +406,7 @@ public sealed class TextFieldBuilder
                 // The edit element ─────────────────────────────────────
                 ElementBuilder.TextInputSettings settings = ElementBuilder.TextInputSettings.Default;
                 settings.Font = inputFont;
-                settings.TextColor = ink.C500;
+                settings.TextColor = _theme.ResolveTextColor(ink.C500,_readOnly);
                 settings.PlaceholderColor = ink.C300;
                 settings.Placeholder = _placeholder;
                 settings.ReadOnly = _readOnly;

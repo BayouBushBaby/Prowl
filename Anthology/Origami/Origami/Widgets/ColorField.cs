@@ -152,13 +152,13 @@ public sealed class ColorFieldBuilder
                 Scribe.FontFile mono = _theme.Mono ?? font;
                 _paper.Box("hex")
                     .Width(UnitValue.Stretch()).Height(_height).MarginLeft(8).IsNotInteractable()
-                    .Text(hexText, mono).TextColor(ink.C500)
+                    .Text(hexText, mono).TextColor(ink.C500, _readOnly)
                     .FontSize(metrics.FontSize - 1).Alignment(TextAlignment.MiddleLeft);
 
                 if (_showAlpha)
                     _paper.Box("op")
                         .Width(UnitValue.Auto).Height(_height).IsNotInteractable()
-                        .Text(opacityText, mono).TextColor(ink.C200)
+                        .Text(opacityText, mono).TextColor(ink.C200, _readOnly)
                         .FontSize(metrics.FontSize - 3).Alignment(TextAlignment.MiddleRight);
             }
         }
